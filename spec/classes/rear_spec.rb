@@ -10,7 +10,7 @@ describe 'rear', :type => :class do
 
       it { is_expected.to compile.with_all_deps }
 
-      case facts[:osfamily]
+      case facts.dig(:os, :family)
       when 'RedHat'
         it { is_expected.to contain_class('rear::params') }
         it { is_expected.to contain_class('rear::install') }
@@ -36,8 +36,6 @@ describe 'rear', :type => :class do
           content = catalogue.resource('file', '/etc/cron.d/rear').send(:parameters)[:content]
           expect(content).to match('0 2 \* \* 0 root /usr/sbin/rear mkbackup')
         end
-      else
-        it { is_expected.to contain_warning('The current operating system is not supported!') }
       end
     end
   end

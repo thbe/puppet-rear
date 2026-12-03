@@ -62,27 +62,20 @@
 # Copyright 2016 Thomas Bendler, unless otherwise noted.
 #
 class rear (
-  $output            = $rear::params::output,
-  $output_url        = $rear::params::output_url,
-  $backup            = $rear::params::backup,
-  $backup_url        = $rear::params::backup_url,
-  $backup_schedule   = $rear::params::backup_schedule,
-  $ssh_root_password = $rear::params::ssh_root_password,
-  $url_with_domain   = $rear::params::url_with_domain
+  String $output            = $rear::params::output,
+  String $output_url        = $rear::params::output_url,
+  String $backup            = $rear::params::backup,
+  String $backup_url        = $rear::params::backup_url,
+  String $backup_schedule   = $rear::params::backup_schedule,
+  String $ssh_root_password = $rear::params::ssh_root_password,
+  Boolean $url_with_domain  = $rear::params::url_with_domain
 ) inherits rear::params {
 
-  # Validate parameters
-  validate_string($rear::output)
-  validate_string($rear::output_url)
-  validate_string($rear::backup)
-  validate_string($rear::backup_url)
-  validate_string($rear::backup_schedule)
-  validate_string($rear::ssh_root_password)
 
-  if $backup_schedule != none {
-    if $backup_schedule != daily {
-      if $backup_schedule != weekly {
-        if $backup_schedule != monthly {
+  if $backup_schedule != 'none' {
+    if $backup_schedule != 'daily' {
+      if $backup_schedule != 'weekly' {
+        if $backup_schedule != 'monthly' {
           $backup_schedule = $rear::params::backup_schedule
           warning('Not supported backup schedule, switch back to none!')
         }
@@ -92,9 +85,9 @@ class rear (
 
   # Start workflow
   if $rear::params::linux {
-    class{'::rear::install': }
-    -> class{'::rear::config': }
-    ~> class{'::rear::service': }
+    class{ 'rear::install': }
+    -> class{ 'rear::config': }
+    ~> class{ 'rear::service': }
     -> Class['rear']
   }
   else {
